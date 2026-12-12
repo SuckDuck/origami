@@ -99,6 +99,7 @@ typedef struct OG_Layout OG_Layout;
 typedef struct OG_Viewport OG_Viewport;
 typedef struct OG_ViewportLinkedList OG_ViewportLinkedList;
 typedef struct OG_Context OG_Context;
+typedef struct OG_DeferredCallback OG_DeferredCallback;
 
 typedef enum {
     OG_LAYOUT_LINE_H,
@@ -195,6 +196,14 @@ struct OG_ViewportLinkedList{
     OG_Viewport *tail;
 };
 
+struct OG_DeferredCallback {
+    void (*f)(void *param);
+    void *param;
+    int frames;
+
+    OG_DeferredCallback *next;
+};
+
 typedef enum{
     OG_STATE_IDLE,
     OG_STATE_MOVING_VIEWPORT,
@@ -224,6 +233,7 @@ struct OG_Context{
     int *targetPanelSize;
     int targetPanelSizePreview;
     OG_PanelType targetPanelType;
+    OG_DeferredCallback *deferredCallbacks;
     
     // Font
     Font defaultFont;
@@ -289,6 +299,7 @@ void OG_ReleaseEsc(OG_Viewport *v);
 void OG_CaptureEscAutoRelease(OG_Viewport *v);
 void OG_UnsetHeader(OG_Viewport *v);
 void OG_SetHeader(OG_Viewport *v, char *header);
+void OG_DeferCall(void (*f)(void *param), void *param, int frames);
 OG_Viewport *OG_InitViewport(char* title, 
                     Rectangle rect,
                     float minZoom, float maxZoom,

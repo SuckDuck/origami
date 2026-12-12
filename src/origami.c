@@ -1337,6 +1337,26 @@ void OG_SetHeader(OG_Viewport *v, char *header){
     strcpy(v->header, header);
 }
 
+void OG_DeferCall(void (*f)(void *param), void *param, int frames){
+    OG_DeferredCallback *callback = malloc(sizeof(OG_DeferredCallback));
+
+    callback->f = f;
+    callback->param = param;
+    callback->frames = frames;
+    callback->next = NULL;
+
+    if (!OG.deferredCallbacks){
+        OG.deferredCallbacks = callback;
+        return;
+    }
+
+    OG_DeferredCallback *last = OG.deferredCallbacks;
+    while (last->next)
+        last = last->next;
+
+    last->next = callback;
+}
+
 OG_Viewport *OG_InitViewport(char* title, 
                     Rectangle rect,
                     float minZoom, float maxZoom,
@@ -1484,6 +1504,30 @@ int OG_Init(char* title, int fps){
 }
 
 bool OG_UpdateFrame(){
+    
+    { // DEFERRED CALLS
+        OG_DeferredCallback *callback = OG.deferredCallbacks;
+        OG_DeferredCallback *prev = NULL;
+
+        while (callback){
+            callback->frames--;
+
+            if (callback->frames <= 0){
+                OG_DeferredCallback *next = callback->next;
+                callback->f(callback->param);
+                if (prev) prev->next = next;
+                else OG.deferredCallbacks = next;
+                free(callback);
+                callback = next;
+            }
+            
+            else {
+                prev = callback;
+                callback = callback->next;
+            }
+        }
+    }
+
     switch (OG.state){
         case OG_STATE_IDLE:                 IdleState();               break;
         case OG_STATE_MOVING_VIEWPORT:      MovingViewportState();     break;

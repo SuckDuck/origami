@@ -1,9 +1,16 @@
 #include <raylib.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 #include "microui.h"
 #include "origami.h"
+
+typedef struct {
+    void (*ok_callback)(char*, void*);
+    char *hint;
+    void *param;
+} OG_InputDialogDeferredParams;
 
 static const char *commands[] = {
     NULL
@@ -12,7 +19,11 @@ static const char *commands[] = {
 static OG_Viewport *this;
 static char buf[256];
 static mu_Id input_id;
-static void (*Ok)(char*);
+
+static struct {
+    void (*f)(char*, void*);
+    void *param;
+} callback;
 
 static void Init(OG_Viewport *v){
     this = v;
@@ -38,7 +49,7 @@ static void UI(OG_Viewport *v, mu_Context *ctx){
     input_id = mu_get_id(ctx, "BITCH", 5);
     mu_Rect r = mu_layout_next(ctx);
     if (mu_textbox_raw(ctx, buf, 256, input_id, r, 0) & MU_RES_SUBMIT){
-        Ok(buf);
+        callback.f(buf, callback.param);
         OG_ToggleViewport(v);
     }
 
@@ -70,13 +81,27 @@ void OG_InputDialog(){
     v->updateAlways = true;
 }
 
-void OG_OpenInputDialog(void (*ok_callback)(char*), char *hint){
+void OG_OpenInputDialog(void (*ok_callback)(char*, void*), char *hint, void *param){
     OG_SetHeader(this, hint);
     this->noTitleBar = hint == NULL;
     
     memset(buf, 0, 256);
-    Ok = ok_callback;
+    callback.f = ok_callback;
+    callback.param = param;
     Vector2 mousePos = GetMousePosition();
     this->pos = mousePos;
     OG_ToggleViewportByName("InputDialog");
+}
+
+static void OG_OpenInputDialogDeferred(void *param){
+    OG_InputDialogDeferredParams *p = param;
+    OG_OpenInputDialog(p->ok_callback, p->hint, p->param);
+    free(p);
+}
+
+void OG_DeferOpenInputDialog(void (*ok_callback)(char*, void*), char *hint, void *param, int frames){
+    OG_InputDialogDeferredParams *p = malloc(sizeof(OG_InputDialogDeferredParams));
+    *p = (OG_InputDialogDeferredParams){ok_callback, hint, param};
+
+    OG_DeferCall(OG_OpenInputDialogDeferred, p, frames);
 }

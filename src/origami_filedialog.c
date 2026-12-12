@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "origami.h"
@@ -39,6 +40,12 @@ static void (*OnClose)(bool ok);
 static void LowerCaseStr(char *str){
     for(int i = 0; str[i]; i++)
         str[i] = tolower(str[i]);
+}
+
+static void CloseFileDialog(){
+    OG_Viewport *v = OG_GetViewportByName("FileDialog");
+    if (v->hidden) return;
+    OG_ToggleViewport(v);
 }
 
 static void SortFileList(FileList *fl){
@@ -174,7 +181,7 @@ static void Update(OG_Viewport *v){
                     
                     else{
                         if (Ok != NULL && Ok(filename, okParams)){
-                            OG_CloseViewportByName(v->container->layout->viewport->title);
+                            CloseFileDialog();
                             if (OnClose) OnClose(true);
                         }
                             
@@ -268,7 +275,7 @@ static void Footer(OG_Viewport *v, mu_Context *ctx){
     if (currentMode == OG_FD_MODE_SELECT_DIR){
         if (selectedFile && selectedFile->isDir){
             if (mu_button(ctx, "Ok") && Ok && Ok(filename, okParams)){
-                OG_CloseViewportByName(v->container->layout->viewport->title);
+                CloseFileDialog();
                 if (OnClose) OnClose(true);
             }
                 
@@ -291,7 +298,7 @@ static void Footer(OG_Viewport *v, mu_Context *ctx){
         }
         
         else if (Ok != NULL && Ok(filename, okParams)){
-            OG_CloseViewportByName(v->container->layout->viewport->title);
+            CloseFileDialog();
             if (OnClose) OnClose(true);
         }
             
@@ -301,7 +308,7 @@ static void Footer(OG_Viewport *v, mu_Context *ctx){
         if (selectedFile)
             selectedFile = NULL;
         else {
-            OG_CloseViewportByName(v->container->layout->viewport->title);
+            CloseFileDialog();
             if (OnClose) OnClose(false);
         }
     }
