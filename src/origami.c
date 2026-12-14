@@ -920,6 +920,7 @@ OG_Layout *OG_InitLayout(char *name, Rectangle r){
         NULL, 
         NULL, 
         NULL, 
+        NULL,
         NULL, 
         NULL, 
         NULL, 
@@ -1252,6 +1253,10 @@ void OG_ToggleViewport(OG_Viewport *v){
     }
 
     else {
+        if (v->OnHide){
+            v->OnHide(v);
+        }
+            
         if (OG.modalViewport){
             OG.modalViewport = NULL;
         }
@@ -1267,7 +1272,7 @@ void OG_ToggleViewport(OG_Viewport *v){
                 v = v->prev;    
             }
         }
-    }
+    }    
 }
 
 void OG_ToggleViewportByName(char *name){
@@ -1370,6 +1375,7 @@ OG_Viewport *OG_InitViewport(char* title,
                     void (*Init)(OG_Viewport*), 
                     void (*Update)(OG_Viewport*), 
                     void (*OnResize)(OG_Viewport*),
+                    void (*OnHide)(OG_Viewport*),
                     
                     // Render callbacks
                     void (*Render)(OG_Viewport*), 
@@ -1426,6 +1432,7 @@ OG_Viewport *OG_InitViewport(char* title,
     v->Init = Init;
     v->Update = Update;
     v->OnResize = OnResize;
+    v->OnHide = OnHide;
 
 
     // Render callbacks

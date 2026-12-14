@@ -173,6 +173,7 @@ struct OG_Viewport{
     void (*Init)(struct OG_Viewport*);
     void (*Update)(struct OG_Viewport*);
     void (*OnResize)(struct OG_Viewport*);
+    void (*OnHide)(struct OG_Viewport*);
     const char** (*GetCmds)();
     void (*ExecCmd)(struct OG_Viewport*, int argc, char **argv);
     
@@ -309,6 +310,7 @@ OG_Viewport *OG_InitViewport(char* title,
                     void (*Init)(OG_Viewport*), 
                     void (*Update)(OG_Viewport*), 
                     void (*OnResize)(OG_Viewport*),
+                    void (*OnHide)(OG_Viewport*),
                     void (*Render)(OG_Viewport*), 
                     void (*RenderOverlay)(OG_Viewport*),
                     void (*RenderUnderlay)(OG_Viewport*),

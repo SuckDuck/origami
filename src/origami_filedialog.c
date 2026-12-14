@@ -2,7 +2,6 @@
 #include <ctype.h>
 #include <stdbool.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "origami.h"
@@ -346,6 +345,7 @@ void OG_FileDialog(){
             true, false, false, 
             NULL, 
             NULL, 
+            NULL,
             NULL, 
             NULL, 
             NULL, 
@@ -374,6 +374,7 @@ void OG_FileDialog(){
             &Init, 
             &Update, 
             NULL, 
+            NULL,
             NULL, 
             &RenderOverlay, 
             NULL, 
@@ -399,6 +400,7 @@ void OG_FileDialog(){
             1.0f, 1.0f, 
             true, false, false, 
             NULL, 
+            NULL,
             NULL, 
             NULL, 
             NULL, 

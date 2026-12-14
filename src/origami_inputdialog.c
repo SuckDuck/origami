@@ -7,7 +7,7 @@
 #include "origami.h"
 
 typedef struct {
-    void (*ok_callback)(char*, void*);
+    void (*ok)(char*, void*);
     char *hint;
     void *param;
 } OG_InputDialogDeferredParams;
@@ -21,7 +21,7 @@ static char buf[256];
 static mu_Id input_id;
 
 static struct {
-    void (*f)(char*, void*);
+    void (*ok)(char*, void*);
     void *param;
 } callback;
 
@@ -42,6 +42,14 @@ static void Update(OG_Viewport *v){
     }
 }
 
+static void OnHide(OG_Viewport *v){
+    if (callback.ok) {
+        callback.ok(NULL, callback.param);
+        callback.ok = NULL;
+        callback.param = NULL;
+    }
+}
+
 static void UI(OG_Viewport *v, mu_Context *ctx){
     mu_layout_row(ctx, 1, (const int[]){-1}, 15);
 
@@ -49,7 +57,9 @@ static void UI(OG_Viewport *v, mu_Context *ctx){
     input_id = mu_get_id(ctx, "BITCH", 5);
     mu_Rect r = mu_layout_next(ctx);
     if (mu_textbox_raw(ctx, buf, 256, input_id, r, 0) & MU_RES_SUBMIT){
-        callback.f(buf, callback.param);
+        callback.ok(buf, callback.param);
+        callback.ok = NULL;
+        callback.param = NULL;
         OG_ToggleViewport(v);
     }
 
@@ -68,6 +78,7 @@ void OG_InputDialog(){
         &Init, 
         &Update, 
         NULL, 
+        &OnHide,
         NULL, 
         NULL, 
         NULL, 
@@ -86,7 +97,7 @@ void OG_OpenInputDialog(void (*ok_callback)(char*, void*), char *hint, void *par
     this->noTitleBar = hint == NULL;
     
     memset(buf, 0, 256);
-    callback.f = ok_callback;
+    callback.ok = ok_callback;
     callback.param = param;
     Vector2 mousePos = GetMousePosition();
     this->pos = mousePos;
@@ -95,7 +106,7 @@ void OG_OpenInputDialog(void (*ok_callback)(char*, void*), char *hint, void *par
 
 static void OG_OpenInputDialogDeferred(void *param){
     OG_InputDialogDeferredParams *p = param;
-    OG_OpenInputDialog(p->ok_callback, p->hint, p->param);
+    OG_OpenInputDialog(p->ok,  p->hint, p->param);
     free(p);
 }
 

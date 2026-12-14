@@ -128,6 +128,7 @@ void OG_ContextMenu(){
         &Init, 
         &Update, 
         NULL,
+        NULL,
         &Render, 
         NULL, 
         NULL,
